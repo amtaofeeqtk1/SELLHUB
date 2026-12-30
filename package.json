@@ -1,0 +1,19 @@
+{
+  "name": "sellhub",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "concurrently -k -n WEB,API -c cyan,green \"npm run dev --workspace @sellhub/web\" \"npm run dev --workspace @sellhub/api\"",
+    "dev:web": "npm run dev --workspace @sellhub/web",
+    "dev:api": "npm run dev --workspace @sellhub/api",
+    "build": "npm run build --workspace @sellhub/shared && npm run build --workspace @sellhub/api && npm run build --workspace @sellhub/web",
+    "db:migrate": "npm run db:migrate --workspace @sellhub/api",
+    "typecheck": "npm run typecheck --workspace @sellhub/shared && npm run typecheck --workspace @sellhub/api && npm run typecheck --workspace @sellhub/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.3"
+  }
+}

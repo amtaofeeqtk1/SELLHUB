@@ -1,7 +1,16 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { pool } from './pool.js';
+import pg from 'pg';
+import { config } from '../config.js';
+
+const { Pool } = pg;
+const pool = new Pool({
+  connectionString: config.MIGRATION_DATABASE_URL ?? config.DATABASE_URL,
+  ssl: config.DATABASE_SSL ? { rejectUnauthorized: true } : undefined,
+  max: 1,
+  connectionTimeoutMillis: 5_000,
+});
 
 const migrationsDirectory = fileURLToPath(new URL('../../migrations/', import.meta.url));
 const client = await pool.connect();

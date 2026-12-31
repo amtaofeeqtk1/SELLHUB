@@ -13,6 +13,7 @@ import {
 import { NavLink, Outlet } from 'react-router-dom';
 import { ApiStatus } from './ApiStatus';
 import { BrandMark } from './BrandMark';
+import { useAuth } from '../app/auth';
 
 const navigation = [
   { label: 'Overview', icon: LayoutDashboard, to: '/' },
@@ -22,6 +23,8 @@ const navigation = [
 ];
 
 export function WorkspaceLayout() {
+  const { user, businesses, signOut } = useAuth();
+  const business = businesses[0];
   return (
     <div className="workspace-frame">
       <aside className="sidebar">
@@ -30,7 +33,7 @@ export function WorkspaceLayout() {
           <div className="workspace-avatar">S</div>
           <div className="workspace-switcher__copy">
             <span className="eyebrow">WORKSPACE</span>
-            <strong>Your business</strong>
+            <strong>{business?.name ?? 'Your business'}</strong>
           </div>
           <span className="switcher-chevron">⌄</span>
         </div>
@@ -46,7 +49,7 @@ export function WorkspaceLayout() {
         </nav>
         <div className="nav-section-label nav-section-label--lower">PREFERENCES</div>
         <nav className="main-nav" aria-label="Preferences">
-          <a className="nav-link is-planned" href="#settings" aria-disabled="true" onClick={(event) => event.preventDefault()}><Settings2 size={17} strokeWidth={1.8} /><span>Settings</span></a>
+          <NavLink className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`} to="/settings"><Settings2 size={17} strokeWidth={1.8} /><span>Business settings</span></NavLink>
         </nav>
         <div className="sidebar__bottom">
           <div className="plan-card">
@@ -57,9 +60,9 @@ export function WorkspaceLayout() {
           </div>
           <a href="#help" className="help-link" onClick={(event) => event.preventDefault()}><CircleHelp size={16} /> Help centre <ArrowUpRight size={13} /></a>
           <div className="profile-row">
-            <div className="profile-avatar">S</div>
-            <div className="profile-copy"><strong>SellHub workspace</strong><span>Getting started</span></div>
-            <span className="profile-dots">···</span>
+            <div className="profile-avatar">{user?.displayName.slice(0, 1).toUpperCase() ?? 'S'}</div>
+            <div className="profile-copy"><strong>{user?.displayName ?? 'SellHub workspace'}</strong><span>{user?.email}</span></div>
+            <button className="profile-dots" aria-label="Sign out" onClick={() => void signOut()}>↗</button>
           </div>
         </div>
       </aside>

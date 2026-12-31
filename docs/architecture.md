@@ -27,7 +27,11 @@ Money columns are integer kobo. Order item unit prices and descriptions are snap
 
 Every business-owned row carries `business_id`, with composite foreign keys where needed to prevent cross-business references. PostgreSQL RLS policies check the transaction-local `app.user_id` against active memberships. The API will set this value only after validating the signed-in user's membership, using `SET LOCAL` inside a transaction. This is a second boundary behind explicit server-side authorization.
 
-Deployments must connect with a dedicated application role that is not a superuser and does not have `BYPASSRLS`. Policies are forced for tenant tables. Migration credentials should be separate from runtime credentials in production. Auth/session and request authorization arrive in Phase 2.
+Deployments must connect with a dedicated application role that is not a superuser and does not have `BYPASSRLS`. Policies are forced for tenant tables. Migration credentials should be separate from runtime credentials in production.
+
+Phase 2 adds `auth_sessions` and `password_reset_tokens` without modifying Phase 1 commerce data. The API stores only digests of random session and reset tokens. A tenant transaction first verifies active membership, then sets transaction-local user and business context on the same checked-out connection used for the protected query. Membership reads in a business scope use the transaction-local business context; callers cannot choose that context until the server has checked membership. Session cookies are HttpOnly, SameSite=Lax, and Secure in production. Unsafe requests require matching Origin and CSRF token.
+
+Registration creates the user, business, owner membership, and store in one transaction. Business insertion omits `RETURNING` because the existing business SELECT RLS policy must not reveal a new row before its owner membership exists. Owner-only role changes cannot target the owner membership. Administrators may add staff, and staff cannot edit business settings or grant access.
 
 ## Inventory concurrency
 
